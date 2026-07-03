@@ -1,0 +1,48 @@
+# ===========================
+# Build directories
+# ===========================
+build/
+cmake-build-*/
+
+# ===========================
+# CMake generated files
+# ===========================
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+compile_commands.json
+
+# ===========================
+# Executables
+# ===========================
+simulator
+*.exe
+*.out
+
+# ===========================
+# Object files
+# ===========================
+*.o
+*.obj
+
+# ===========================
+# Logs
+# ===========================
+*.log
+
+# ===========================
+# Benchmark results
+# ===========================
+results/
+
+# ===========================
+# OS files
+# ===========================
+.DS_Store
+Thumbs.db
+
+# ===========================
+# VS Code (optional)
+# ===========================
+.vscode/settings.json
