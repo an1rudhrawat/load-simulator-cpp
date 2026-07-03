@@ -9,7 +9,7 @@ class Statistics{
     
     private:
         std::vector <double> latencies;
-        std::mutex mutex;
+        mutable std::mutex mutex;
         size_t successfulRequests = 0;
         size_t failedRequests = 0;
     
@@ -21,4 +21,8 @@ class Statistics{
         void recordSuccess();
 
         void recordFailure();
+
+        double percentile(double p) const;
+
+        double standardDeviation(double average) const;
 };
