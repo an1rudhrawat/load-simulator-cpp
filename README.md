@@ -160,8 +160,3 @@ This project strengthened practical knowledge of:
 * Performance benchmarking
 * Modern C++ software architecture
 
----
-
-## Disclaimer
-
-This project is intended for educational purposes and for benchmarking systems that you own or are explicitly authorized to test.
