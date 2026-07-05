@@ -10,4 +10,5 @@ add_executable(simulator
     src/main.cpp
     src/client.cpp
     src/stats.cpp
+    src/socket.cpp
 )

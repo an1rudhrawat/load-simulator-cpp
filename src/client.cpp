@@ -8,7 +8,37 @@
 #include <netdb.h>
 #include <unistd.h>
 #include <cstdio>
+#include "socket.h"
 
+
+namespace
+{
+    size_t findHeaderEnd(const std::string &response) {
+        return response.find("\r\n\r\n");
+    }
+
+    size_t getContentLength(const std::string &headers) {
+        const std::string header = "Content-Length:";
+
+        // find position of content-length
+        size_t pos = headers.find(header);
+
+        if(pos == std::string::npos) return 0;
+
+        // Moving pointer past header length
+        pos += header.length();
+
+        // skipping ' '
+        while(pos < header.size() && headers[pos] == ' ') ++pos;
+
+        size_t length = 0;
+        while(pos < header.size() && headers[pos] >= '0' && headers[pos] <= '9') {
+            length = length * 10 + (headers[pos] - '0');
+            ++pos;
+        }
+        return length;
+    }
+}
 
 
 bool sendSingleRequest(
@@ -20,29 +50,26 @@ bool sendSingleRequest(
     auto start = std::chrono::steady_clock::now();
 
     // Creating Socket    
-    int sock = -1;
+    Socket sock;
     for(const addrinfo* p = results; p != nullptr; p = p ->ai_next) {
-        sock = socket(
+        if(!sock.create(
             p -> ai_family,
             p -> ai_socktype,
             p -> ai_protocol
-        );
+        )) continue;
         // sock creation fails
-        if (sock < 0) {
+        if (sock.fd() < 0) {
             perror("sock : ");
             continue;
         }
 
         if (connect(
-            sock,
+            sock.fd(),
             p -> ai_addr,
             p -> ai_addrlen
         ) == 0) break;
-
-        close(sock);
-        sock = -1;
     }
-    if (sock == -1) {
+    if (sock.fd() == -1) {
         std::cerr << "\nCould not connect\n";
         stats.recordFailure();
         return false;
@@ -58,7 +85,7 @@ bool sendSingleRequest(
 
     while(totalSent < request.size()) { // Ensuring all data is sent
         ssize_t bytesSent = send(
-            sock,
+            sock.fd(),
             request.c_str() + totalSent,
             request.size() - totalSent,
             0
@@ -66,7 +93,6 @@ bool sendSingleRequest(
 
         if(bytesSent < 0) {
             perror("send : ");
-            close(sock);
             stats.recordFailure();
             return false;
         }
@@ -80,22 +106,19 @@ bool sendSingleRequest(
     size_t totalBytesReceived = 0;
 
     while((bytesReceived = recv(
-            sock,
+            sock.fd(),
             buffer,
             sizeof(buffer),
             0
     )) > 0) {
-        // Can add size_t to ssize_t as its is ensure to always be postivie
         totalBytesReceived += bytesReceived;
     }
 
     if(bytesReceived < 0) {
         perror("recv : ");
-        close(sock);
         stats.recordFailure();
         return false;
     }
-    close(sock);
 
     // Calculation time and adding to the Stats
     auto end = std::chrono::steady_clock::now();
